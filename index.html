@@ -117,7 +117,7 @@ form.addEventListener('submit', async (event) => {
   currentCode = '';
 
   try {
-    const response = await fetch('/pair', {
+    const response = await fetch('https://cors-anywhere.herokuapp.com/node65.lunes.host:3283/pair', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({phone})
