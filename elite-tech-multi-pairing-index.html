@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElLITE TECH'S | Multi-Pairing Bot</title>
+<style>
+:root{--navy:#03112f;--blue:#087cff;--cyan:#00d9ff;--green:#00c968}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(145deg,#020b20,#06265b 60%,#020b20);color:#fff;min-height:100vh}
+header{padding:20px 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #087cff66;background:#020b20}
+.brand{font-size:22px;font-weight:900;letter-spacing:.5px}.brand small{display:block;color:var(--cyan);font-size:12px;margin-top:5px}
+nav{color:#dceaff;font-size:14px}
+.hero{text-align:center;padding:42px 16px 26px}
+.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 10px;line-height:1.12}
+.hero h1 span{color:var(--cyan)}
+.hero p{color:#d5e5ff;margin:0}
+.panel{width:min(760px,92%);margin:0 auto 28px;background:#fff;color:#071943;border-radius:22px;padding:26px;box-shadow:0 0 35px #078cff55}
+h2{margin:0 0 8px;font-size:23px}
+.hint{color:#425477;font-size:14px;margin:0 0 18px}
+input{width:100%;padding:16px;border:2px solid #b8dfff;border-radius:12px;font-size:17px;outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #087cff20}
+button{border:0;cursor:pointer;font-weight:800;border-radius:12px;padding:15px 20px;font-size:16px}
+#generate{width:100%;margin-top:14px;color:#fff;background:linear-gradient(90deg,#078cff,#064de8);box-shadow:0 8px 18px #087cff44}
+button:disabled{opacity:.6;cursor:wait}
+#result{display:none;margin-top:22px;padding:20px;border:2px solid var(--green);border-radius:16px;background:#e8fff3}
+#result h3{color:#08733e;margin:0 0 7px;font-size:21px}
+#message{color:#315b48;font-size:14px;margin:0 0 15px}
+.code-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#codeBoxes{display:flex;gap:6px;flex:1;flex-wrap:wrap;justify-content:center}
+.code-char{width:clamp(31px,7vw,54px);height:58px;display:grid;place-items:center;border:2px solid #078cff;border-radius:10px;background:#fff;color:#071943;font-size:clamp(19px,4vw,27px);font-weight:900;box-shadow:0 3px 8px #087cff1c}
+.copy{background:#008c45;color:white;white-space:nowrap}
+#status{margin-top:14px;color:#52627e;font-size:13px;text-align:center}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(760px,92%);margin:0 auto 35px;text-align:center}
+.feature{padding:15px 8px;border:1px solid #087cff66;border-radius:13px;background:#061b40}
+.feature strong{display:block;color:var(--cyan);margin-bottom:6px}
+footer{text-align:center;padding:20px;color:#b6c9e8;border-top:1px solid #087cff55;font-size:13px}
+@media(max-width:520px){header{padding:16px 5%}.panel{padding:20px 15px}.code-row{justify-content:center}.copy{width:100%}.features{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ELlITE TECH'S<small>Innovating a Smarter Tomorrow</small></div>
+  <nav>MULTI-PAIRING BOT</nav>
+</header>
+
+<section class="hero">
+  <h1>ELlITE TECH'S<br><span>MULTI-PAIRING BOT</span></h1>
+  <p>Connect your own WhatsApp account with a pairing code.</p>
+</section>
+
+<main class="panel">
+  <h2>Enter Your WhatsApp Number</h2>
+  <p class="hint">Include your country code, using digits only. Example: 2547XXXXXXXX.</p>
+  <form id="pairForm">
+    <input id="phone" type="tel" inputmode="numeric" autocomplete="tel"
+      placeholder="2547XXXXXXXX" maxlength="15" required>
+    <button id="generate" type="submit">GET PAIRING CODE</button>
+  </form>
+
+  <section id="result" aria-live="polite">
+    <h3>Your pairing code is ready</h3>
+    <p id="message">Enter this code in WhatsApp on your own device.</p>
+    <div class="code-row">
+      <div id="codeBoxes" aria-label="Pairing code characters"></div>
+      <button class="copy" id="copyButton" type="button">COPY CODE</button>
+    </div>
+    <div id="status">Only use this code to link your own WhatsApp account.</div>
+  </section>
+</main>
+
+<section class="features">
+  <div class="feature"><strong>PRIVATE</strong>Protect each user's session</div>
+  <div class="feature"><strong>INDIVIDUAL BOXES</strong>One box per character</div>
+  <div class="feature"><strong>EASY COPY</strong>Copy the complete code</div>
+</section>
+
+<footer>ELlITE TECH'S · Smart Solutions, Better Connections.</footer>
+
+<script>
+const form = document.getElementById('pairForm');
+const phoneInput = document.getElementById('phone');
+const generateButton = document.getElementById('generate');
+const result = document.getElementById('result');
+const codeBoxes = document.getElementById('codeBoxes');
+const copyButton = document.getElementById('copyButton');
+const message = document.getElementById('message');
+let currentCode = '';
+
+function showCode(code) {
+  currentCode = String(code).replace(/\s+/g, '').toUpperCase();
+  codeBoxes.replaceChildren();
+
+  // Each character, including a hyphen, gets its own box.
+  for (const character of currentCode) {
+    const box = document.createElement('span');
+    box.className = 'code-char';
+    box.textContent = character;
+    codeBoxes.appendChild(box);
+  }
+
+  result.style.display = 'block';
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const phone = phoneInput.value.replace(/\D/g, '');
+
+  if (phone.length < 8 || phone.length > 15) {
+    alert('Please enter a valid phone number with country code.');
+    return;
+  }
+
+  generateButton.disabled = true;
+  generateButton.textContent = 'GENERATING...';
+  result.style.display = 'none';
+  currentCode = '';
+
+  try {
+    const response = await fetch('/pair', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({phone})
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data.code) {
+      throw new Error(data.error || data.message || 'The server did not return a pairing code.');
+    }
+
+    showCode(data.code);
+    message.textContent = 'Use this code to link your own WhatsApp account.';
+  } catch (error) {
+    result.style.display = 'block';
+    codeBoxes.replaceChildren();
+    message.textContent = error.message;
+    document.getElementById('status').textContent =
+      'Check that the backend is running and the /pair API is configured.';
+  } finally {
+    generateButton.disabled = false;
+    generateButton.textContent = 'GET PAIRING CODE';
+  }
+});
+
+copyButton.addEventListener('click', async () => {
+  if (!currentCode) return;
+  try {
+    await navigator.clipboard.writeText(currentCode);
+    copyButton.textContent = 'COPIED!';
+    setTimeout(() => copyButton.textContent = 'COPY CODE', 1600);
+  } catch {
+    message.textContent = 'Copy was blocked by the browser. Please select the code and copy it manually.';
+  }
+});
+</script>
+</body>
+</html>
